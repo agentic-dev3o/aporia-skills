@@ -116,6 +116,8 @@ Normal engineering discipline applies: the project's own rules, its tests, its l
 
 What you find and nobody decided is not a clause: it is an idea or a note. Work outside this task is a new task, once `aporia:list_tasks` shows the board does not hold it yet: `aporia:create_task { title, summary, spec, sessionId }`, with `project` (the app calls it a list) when it belongs to one: an unknown one is created, and `projectCreated` names it to tell the human. The aporia-report skill routes all of it at the end of the session. Its custom fields are a human's to set, in Aporia.
 
+**A deadline is the human's.** Set one only when the human asks for it, with the day they give or a rule they state (a date for every task of a label, a week after the previous specification). Never propose, estimate or infer one. It is applied at once, and Activity names you and the human you act for: `dueBy` (`YYYY-MM-DD`, `null` clears it) on `aporia:create_task` and `aporia:update_task`, and `aporia:set_spec_due { spec, dueBy }` for a specification. A task is never due after its specification: a refusal names what to move first.
+
 **Some tasks ship no code**: the work is the outcome itself, a clause to reword or a choice to make. Settle it with the human, write what they accept, and report.
 
 **You are stuck on a human**: `aporia:update_task { task, stage: "blocked", blockedReason }`, naming who or what the task waits for: a block without a reason is refused. From then on the task is a human's: a human unblocks it. You may still correct its `blockedReason` (never empty it) and its other fields, never its column. `waitsFor` adds a dependency, `removeWaitsFor` removes one.
