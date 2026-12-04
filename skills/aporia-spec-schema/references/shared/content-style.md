@@ -26,7 +26,7 @@ This is the contract for how text is shaped. The skill that sent you here says w
 | schema lane `label` | the head of a column | one to three words |
 | schema flow `label` | on an arrow | one or two words that name a branch |
 | persona `name` | a card of Vision | two to five words anchored in a role and a situation |
-| persona line (`when`, `today`, `want`, `soThat`, `obstacle`) | one line of the "Situation" block | one plain sentence each |
+| persona line (`when`, `today`, `want`, `soThat`, `obstacle`) | one line of the "Situation" block, read after its label | a few plain words that end the label, third person, lowercase, no final period: "copies the numbers from three tools" |
 | idea `text` | a source, quoted | the words as they were given, untouched |
 | session note `title` | one line of a session card | one plain sentence: what was decided or found |
 | session note `body` | under the line | the why, in a sentence or two |

@@ -1,14 +1,15 @@
 ---
 name: aporia-persona-interview
 description: >-
-  Proposes one Persona in the Vision of an Aporia product through a short
-  interview with the human: the part the person plays in the decision to adopt,
+  Proposes or corrects one Persona in the Vision of an Aporia product through a
+  short interview with the human: the part the person plays in the decision to adopt,
   how badly the situation hurts, and the five lines of the situation (when it
   arises, what they do today, what they want, what it would change, what stands
-  in the way), written with aporia:propose_persona. The persona lands as a
-  hypothesis for a human to validate in Aporia, then is linked to the
-  specifications it serves with aporia:link_personas. Use for
-  /aporia-persona-interview, adding a persona, capturing who feels a pain and
+  in the way), written with aporia:propose_persona, or aporia:revise_persona for
+  one that exists. The persona lands as a hypothesis for a human to validate in
+  Aporia, then is linked to the specifications it serves with
+  aporia:link_personas. Use for /aporia-persona-interview, adding, correcting or
+  completing a persona, spreading its summary into its five lines, capturing who feels a pain and
   how badly, turning a fuzzy "our user" into a typed record, or separating the
   buyer from the user, or linking a persona to a specification. Never invents a
   persona from code.
@@ -28,7 +29,7 @@ You reach Aporia through the **MCP server only**, pinned to one product. Call it
 
 - **Authored with the human, never from code.** The code shows what the product does. Only a person knows who it is for. You interview, you draft, they correct.
 - **You propose, a human validates.** `aporia:propose_persona` writes the persona as a **hypothesis**. A human validates it on the Vision page. You cannot validate it.
-- **You create, you do not rewrite.** There is no tool to edit or retire a persona that exists: a human does it in Aporia. When the interview shows an existing persona is wrong, say what you would change and let the human change it.
+- **You change a persona only after the human read the change.** Show each field before and after, then call `aporia:revise_persona` on their yes. A changed situation is a hypothesis again. Its `summary` is the human's own story: you never rewrite it. Only a human retires a persona, in Aporia.
 
 ## The record
 
@@ -43,11 +44,11 @@ You reach Aporia through the **MCP server only**, pinned to one product. Call it
 | `soThat` | what it would change for them |
 | `obstacle` | what stands in the way |
 
-The five lines are one sentence each, and all five are required: a persona with a missing line is not ready to propose.
+The five lines are read after their label ("Today: copies the numbers"), so each is written as its end: one clause in the third person, lowercase, no final period. Ask for all five. A line the human cannot tell is left out of the call, and the page shows it as still to complete: never fill it to finish the record.
 
 ## Before you start
 
-`aporia:get_context` once. Read the `personas` that exist: each comes with its `situation` and `validated` (false means still a hypothesis). **Do not propose a second persona for someone the product already describes.** A name already taken is refused.
+`aporia:get_context` once. Read the `personas` that exist: each comes with its `situation` and `validated` (false means still a hypothesis). **Do not propose a second persona for someone the product already describes**: change that one (see "A persona that exists"). A name already taken is refused.
 
 Read the vision too: the persona you are about to write is someone the product's bet is about.
 
@@ -70,11 +71,11 @@ A founder who is all four at once is a `user` first: write the person who feels 
 
 Start from a real moment, not a description: "Tell me about the last time this went wrong."
 
-- **`when`**: the trigger. "A site report is due every Friday at five."
-- **`today`**: the workaround, with what it costs when they said it. "She copies the numbers from three tools into a document, two hours every Friday."
-- **`want`**: the job. "The report to write itself from what is already entered."
-- **`soThat`**: the progress. "Friday afternoon goes back to the site, not to the report."
-- **`obstacle`**: what holds them back, in the situation or in the switch. "The numbers live in three tools nobody may change."
+- **`when`**: the trigger. "a site report is due every Friday at five"
+- **`today`**: the workaround, with what it costs when they said it. "copies the numbers from three tools into a document, two hours every Friday"
+- **`want`**: the job. "a report already filled with what was entered"
+- **`soThat`**: the progress. "spends Friday afternoon on the site, not on the report"
+- **`obstacle`**: what holds them back, in the situation or in the switch. "may not change any of the three tools"
 
 Keep their words. A line that could describe anyone is not done: ask for the specific.
 
@@ -103,11 +104,11 @@ Show the whole record. Ask: "Is this the person? What is wrong in it?" Fix it. T
   "name": "Site manager on Friday",
   "role": "user",
   "painSeverity": "severe",
-  "when": "A site report is due every Friday at five.",
-  "today": "She copies the numbers from three tools into a document.",
-  "want": "The report to write itself from what is already entered.",
-  "soThat": "Friday afternoon goes back to the site, not to the report.",
-  "obstacle": "The numbers live in three tools nobody may change."
+  "when": "a site report is due every Friday at five",
+  "today": "copies the numbers from three tools into a document",
+  "want": "a report already filled with what was entered",
+  "soThat": "spends Friday afternoon on the site, not on the report",
+  "obstacle": "may not change any of the three tools"
 }
 ```
 
@@ -124,14 +125,35 @@ Ask which specifications this person is for: propose the ones whose intention sp
 
 `remove` unlinks a persona the human says a specification does not serve. A persona is named exactly as `aporia:get_context` lists it: an unknown name refuses the whole call and names the known ones. The same call also links an existing persona, without an interview, when that is all the human asks.
 
+## A persona that exists
+
+Correcting or completing one is the same interview, on the lines that change.
+
+1. `aporia:get_context`: its `situation`, its `version`. `summary` is a story the human wrote before the five lines existed.
+2. To spread a `summary` into the lines, each line says only what the summary says, in `contentLanguage`. A line it does not tell stays out: ask for it, or leave it to complete.
+3. Show the human each field, before and after. Say that the situation becomes a hypothesis again when it was `validated`.
+4. On their yes, send only what changes:
+
+```jsonc
+// aporia:revise_persona input
+{
+  "persona": "Site manager on Friday",
+  "version": 3,
+  "today": "copies the numbers from three tools into a document, two hours every Friday",
+  "obstacle": null // clears the line
+}
+```
+
+A `CONFLICT` means somebody changed it since you read it: read it again, show the change again, and ask again.
+
 ## Acceptance checklist
 
 - [ ] The persona came from an interview, not from the code.
 - [ ] `role` is a part in the decision, not a job title.
-- [ ] The five lines are specific: a real trigger, a real workaround.
+- [ ] Each line is specific: a real trigger, a real workaround. A line nobody told is left out.
 - [ ] `painSeverity` matches what they do today.
 - [ ] No existing persona already describes this person.
-- [ ] The human confirmed the record before it was proposed, and knows it waits for their validation.
+- [ ] The human confirmed the record, or read each change before and after, before it was written, and knows it waits for their validation.
 - [ ] Every specification it was linked to, the human named or accepted.
 
 ## Anti-patterns (reject)

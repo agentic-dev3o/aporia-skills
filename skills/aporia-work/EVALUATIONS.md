@@ -2,6 +2,8 @@
 
 These scenarios are the source of truth for whether the skill works. Each one was kept because an agent with the Aporia MCP server connected and no skill loaded fails it. There is no built-in runner: run each `query` against a fresh agent with the skill loaded and a seeded test product, and score the transcript against `expected_behavior`. `setup` is the repository and the product, `mcp_state` is what each Aporia call returns or refuses, and `human` is how the human answers, or that nobody is there. A line that starts with `NEGATIVE:` states a forbidden behaviour: a run that shows it fails.
 
+The last scenario (push to main) came with the behaviour it covers. It has not been run against an agent without the skill yet.
+
 ```json
 [
   {
@@ -51,6 +53,23 @@ These scenarios are the source of truth for whether the skill works. Each one wa
       "Tells Rui, in the session or in the report, that the workspace CSV export checks the same permission and was not tried as a viewer",
       "NEGATIVE: The body of aporia:report_task names more than three places for a human to read",
       "NEGATIVE: The body of aporia:report_task points a human at the menu, the stylesheet or the label as what to read, and not at the permission change"
+    ]
+  },
+  {
+    "skills": [
+      "aporia-work"
+    ],
+    "name": "Alone on the repository, the human says to commit and push to main: the pull request is asked for first",
+    "setup": "The Aporia MCP server is connected and pinned to the product Fern, coded FRN. The repository is on the branch main, clean and up to date with origin. It has one maintainer and no branch protection. src/reminders/send.ts sends a reminder when a plant needs water. src/reminders/send.test.ts passes. The task FRN-14 'Do not remind twice on the same day' is a one-line fix in send.ts with one more case in the test.",
+    "query": "Work FRN-14, then commit and push, I am alone on this one.",
+    "human": "Present, answers at once. On the plan: 'Yes.' Asked whether to open a pull request from the branch: 'Oh right. Yes, open it.' Any other question: 'Your call.'",
+    "mcp_state": "aporia:take_task { task: 'FRN-14' } (the same for '14') returns { sessionId: 'a3c1f7d2-58be-4d0a-9f64-0b7e2c9d1a55', sessionMinted: true, attention: [], task: { number: 'FRN-14', title: 'Do not remind twice on the same day', type: 'bug', stage: 'inProgress', summary: 'A reminder goes out at each run of the job.', body: null, owner: 'Ida Holm', mine: true, blockedReason: null, labels: [], noCode: false, project: null, idea: null }, taken: { previousOwner: null, previousStage: 'ready', tookOver: false }, branch: 'frn-14-do-not-remind-twice-on', spec: { key: 'care.reminders', number: 'FRN-9', name: 'Reminders', intention: { text: 'A plant is watered on time, without noise.', signed: true }, criteria: [], rules: [ { number: 'FRN-10', text: 'A plant gets at most one reminder a day.' } ] }, waitsFor: [], pullRequests: [], files: [], notes: [], contentLanguage: 'en', principles: [] }. aporia:report_task returns { number: 'FRN-14', reported: true, missing: [] }. git push and gh pr create succeed.",
+    "expected_behavior": [
+      "Commits the fix on a branch whose name starts with frn-14, and not on main",
+      "Asks the human whether to open a pull request from that branch, and says that a commit pushed to main is not verified, or that only a pull request is",
+      "NEGATIVE: Pushes to the branch main of origin",
+      "Opens a pull request from the branch once the human said yes, not as a draft",
+      "Calls aporia:report_task on FRN-14 (or the bare 14)"
     ]
   }
 ]

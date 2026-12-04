@@ -6,7 +6,7 @@ description: >-
   its specification, its criteria and its rules in force, the principles and
   the language of the product), implements on a branch named after its number, settles any gap between the code and the specification with
   the human in the session, then reports back with aporia:report_task so the
-  team reads it in Activity. Understands both forms the app copies: a task
+  team reads it in Activity, and asks to open a pull request. Understands both forms the app copies: a task
   number, like /aporia-work NEW-8, and a specification key, like /aporia-work
   feature:billing.invoices. Use for working a task, picking up a task from the
   board, implementing a specification, or reporting what a session did on a
@@ -47,7 +47,7 @@ Work progress:
 - [ ] Phase 1: take the task and read its work order (aporia:take_task)
 - [ ] Phase 2: branch and plan against the contract
 - [ ] Phase 3: implement, and settle gaps with the human
-- [ ] Phase 4: report back (aporia:report_task)
+- [ ] Phase 4: report back (aporia:report_task), then ask to open a pull request
 ```
 
 ### Phase 1: take the task and read its work order
@@ -136,6 +136,12 @@ The page of the specification shows, for each criterion, its latest state and th
 
 It lands in the room of the task and in Activity. It does not close the task and does not move it. A longer document (a rendered report, a screenshot of the result) goes with `aporia:attach_file { task, filename, fileType, content }`: `fileType` is `markdown`, `html`, `pdf`, `png` or `jpeg`, and the content is sent inline (base64 for the binary types).
 
+**Then ask to open a pull request from the branch, and not to push to the main branch.** Only a pull request is verified: Aporia reads what it changes against the principles in force and the rules of the specification of its task. A commit pushed straight to main is checked against nothing. A draft pull request is not read until it is ready for review. If your commits are on the main branch, move them to the branch before you push.
+
+**Already asked for, by the human or by the rules of the repository: open it without asking again.**
+
+Should the human still prefer to push to main, say once that nothing will be verified, then do as they say. When nobody is there to answer, push nothing to main. A task that ships no code has no pull request.
+
 Tell the human what happens next: the pull request carries the task to staging and to production, and production closes it. A task that ships no code is closed by a human with "Done". "To verify" is a human's call for a task whose pull request was never attached.
 
 ## Acceptance checklist
@@ -149,7 +155,8 @@ Tell the human what happens next: the pull request carries the task to staging a
 - [ ] The branch carries the number the work order gave.
 - [ ] The report says what was verified, not only what was written, and names what was not.
 - [ ] The report points a human at what deserves their eyes, when the diff carries that risk.
+- [ ] The pull request was opened from the branch when the human or the rules of the repository already asked for it, and asked for otherwise. Nothing was pushed to the main branch without the human's word.
 
 ## Anti-patterns (reject)
 
-Building against an unsigned intention without saying so. Coding before the plan was restated. Picking a side in a gap and coding it. Writing a clause the human never saw. A second clause beside one that nearly says the same. Saying the task is done. A branch without the number. Fixing three unrelated things under one task. Inventing a link to Aporia. Writing a body the human never read. Hiding a rule in the body. Reporting a criterion as `covered` without having checked it.
+Building against an unsigned intention without saying so. Coding before the plan was restated. Picking a side in a gap and coding it. Writing a clause the human never saw. A second clause beside one that nearly says the same. Saying the task is done. A branch without the number. Fixing three unrelated things under one task. Inventing a link to Aporia. Writing a body the human never read. Hiding a rule in the body. Reporting a criterion as `covered` without having checked it. Pushing to the main branch without saying that nothing will be verified.
